@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  password     String
+  createdAt    DateTime       @default(now())
+  exams        Exam[]
+  wordProgress WordProgress[]
+  weeklyPoints WeeklyPoints[]
+}
+
+model Word {
+  id           String         @id @default(cuid())
+  english      String         @unique
+  arabic       String
+  level        Level
+  createdAt    DateTime       @default(now())
+  examWords    ExamWord[]
+  wordProgress WordProgress[]
+}
+
+enum Level {
+  A2
+  B1
+}
+
+model WordProgress {
+  id            String    @id @default(cuid())
+  userId        String
+  wordId        String
+  correctStreak Int       @default(0)
+  totalCorrect  Int       @default(0)
+  totalAttempts Int       @default(0)
+  mastered      Boolean   @default(false)
+  masteredAt    DateTime?
+  lastSeenAt    DateTime?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word          Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  @@unique([userId, wordId])
+}
+
+model Exam {
+  id           String     @id @default(cuid())
+  userId       String
+  level        Level
+  wordCount    Int
+  timerEnabled Boolean    @default(false)
+  timerSeconds Int        @default(30)
+  score        Int?
+  totalWords   Int?
+  completedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examWords    ExamWord[]
+}
+
+model ExamWord {
+  id         String    @id @default(cuid())
+  examId     String
+  wordId     String
+  isCorrect  Boolean?
+  answeredAt DateTime?
+  exam       Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  word       Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+}
+
+model WeeklyPoints {
+  id        String   @id @default(cuid())
+  userId    String
+  points    Int      @default(0)
+  weekStart DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, weekStart])
+}
