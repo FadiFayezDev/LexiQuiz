@@ -20,4 +20,5 @@ export const authConfig = {
   },
   providers: [],
   session: { strategy: "jwt" },
+  trustHost: true,
 } satisfies NextAuthConfig

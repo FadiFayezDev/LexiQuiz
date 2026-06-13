@@ -7,7 +7,7 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrismaClient() {
   const adapter = new PrismaNeon({
-    connectionString: process.env.POSTGRES_URL_NON_POOLING,
+    connectionString: process.env.DATABASE_URL,
   })
   return new PrismaClient({ adapter })
 }
